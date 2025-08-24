@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consilium Peritorum</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: 
+                radial-gradient(circle, rgba(15, 23, 42, 0.4) 0%, rgba(15, 23, 42, 0.9) 100%),
+                url('https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?q=80&w=2071&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        .font-lexend { font-family: 'Lexend', sans-serif; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        .modal { transition: opacity 0.25s ease; }
+        .mic-listening { animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); } 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); } }
+        .custom-checkbox:checked {
+            background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+            background-color: #4f46e5; border-color: #4f46e5;
+        }
+        .glass-card {
+            background-color: rgba(15, 23, 42, 0.25);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .cyan-outline { text-shadow: -1px -1px 0 #22d3ee, 1px -1px 0 #22d3ee, -1px 1px 0 #22d3ee, 1px 1px 0 #22d3ee; }
+        .purple-outline { text-shadow: -1px -1px 0 #a78bfa, 1px -1px 0 #a78bfa, -1px 1px 0 #a78bfa, 1px 1px 0 #a78bfa; }
+        .animated-border-box { position: relative; overflow: hidden; }
+        .animated-border-box::before {
+            content: ''; position: absolute; top: 50%; left: 50%;
+            width: 250%; height: 250%;
+            background: conic-gradient(transparent, transparent, transparent, #34d399);
+            animation: rotate 4s linear infinite;
+            transform: translate(-50%, -50%); z-index: -1;
+        }
+        @keyframes rotate { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+    </style>
+</head>
+<body class="text-slate-200 flex flex-col items-center min-h-screen p-4 sm:p-6 theme-galaxy">
+
+    <div class="w-full max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-8 sm:mb-12">
+            <h1 class="font-lexend text-4xl sm:text-5xl font-bold text-white cyan-outline">Consilium Peritorum</h1>
+            <p class="text-slate-400 mt-2 purple-outline">An AI council of experts for deep research.</p>
+            <div class="mt-6 flex justify-center gap-4">
+                <button id="viewSavedBtn" class="bg-slate-700/50 hover:bg-slate-600/50 border border-slate-600 text-white font-bold px-4 py-2 rounded-lg transition duration-200">View Saved</button>
+                <button id="customizeBtn" class="bg-slate-700/50 hover:bg-slate-600/50 border border-slate-600 text-white font-bold px-4 py-2 rounded-lg transition duration-200">Theme</button>
+            </div>
+        </header>
+
+        <!-- Input Section -->
+        <div class="p-6">
+            <div class="flex flex-col sm:flex-row gap-4">
+                <div class="relative w-full p-[2px] rounded-lg animated-border-box">
+                    <div class="relative w-full">
+                        <input type="text" id="topicInput" class="w-full bg-slate-900 border-0 rounded-md pl-4 pr-12 py-3 text-lg placeholder-slate-500 focus:outline-none focus:ring-0" placeholder="Enter a topic to research...">
+                        <button id="micBtn" class="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400 hover:text-indigo-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></svg>
+                        </button>
+                    </div>
+                </div>
+                <button id="generateBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-lg px-8 py-3 rounded-lg transition duration-200 ease-in-out flex items-center justify-center sm:w-auto w-full">
+                    <svg id="button-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                    <span id="button-text">Research</span>
+                </button>
+            </div>
+            <div class="text-center mt-4">
+                <button id="configureAgentsBtn" class="text-sm bg-slate-700/50 hover:bg-slate-600/50 border border-slate-600 text-slate-300 font-semibold px-4 py-2 rounded-lg transition-colors">Agents</button>
+            </div>
+        </div>
+
+        <!-- Output Section -->
+        <div id="output" class="mt-8">
+            <div id="placeholder" class="text-center py-16 px-6 glass-card border-2 border-dashed border-slate-700 rounded-xl">
+                <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-12 w-12 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                <h3 class="mt-4 text-lg font-medium text-slate-300">Your research report will appear here.</h3>
+                <p class="mt-1 text-slate-400">Enter a topic above and let the council get to work.</p>
+            </div>
+            <div id="loader" class="hidden text-center py-16 px-6">
+                <div class="flex justify-center items-center"><div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-400"></div></div>
+                <p class="mt-4 text-slate-400">The Council of Experts is assembling...</p>
+            </div>
+            <div id="results-container" class="hidden">
+                <div class="flex justify-end gap-4 mb-4">
+                    <button id="saveBtn" class="bg-slate-700/50 hover:bg-slate-600/50 border border-slate-600 text-white font-bold px-4 py-2 rounded-lg transition duration-200">Save</button>
+                    <button id="exportBtn" class="bg-slate-700/50 hover:bg-slate-600/50 border border-slate-600 text-white font-bold px-4 py-2 rounded-lg transition duration-200">Export</button>
+                </div>
+                <div id="results" class="space-y-8"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="agentModal" class="modal pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center opacity-0">
+        <div class="modal-overlay absolute w-full h-full bg-slate-900 opacity-75"></div>
+        <div class="modal-container glass-card w-11/12 md:max-w-xl mx-auto rounded-xl shadow-lg z-50 overflow-y-auto">
+            <div class="modal-content py-4 text-left px-6">
+                <div class="flex justify-between items-center pb-3 border-b border-slate-700"><p class="text-2xl font-bold font-lexend text-white">Configure Agents</p><button id="closeAgentModalBtn" class="modal-close cursor-pointer z-50 text-slate-400 hover:text-white"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></div>
+                <div id="agentList" class="my-5 space-y-3 max-h-64 overflow-y-auto"></div>
+                <div class="pt-5 border-t border-slate-700"><h3 class="font-bold text-lg text-white">Add Custom Agent</h3><div class="space-y-3 mt-2"><input type="text" id="agentNameInput" placeholder="Agent Role (e.g., Devil's Advocate)" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"><textarea id="agentDescInput" placeholder="Agent instructions (e.g., 'Argue against the topic from a skeptical viewpoint...')" rows="3" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea><button id="addAgentBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-lg">Add Agent</button></div></div>
+            </div>
+        </div>
+    </div>
+    <div id="customizeModal" class="modal pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center opacity-0">
+        <div class="modal-overlay absolute w-full h-full bg-slate-900 opacity-75"></div>
+        <div class="modal-container glass-card w-11/12 md:max-w-md mx-auto rounded-xl shadow-lg z-50 overflow-y-auto">
+            <div class="modal-content py-4 text-left px-6">
+                <div class="flex justify-between items-center pb-3 border-b border-slate-700"><p class="text-2xl font-bold font-lexend text-white">Theme</p><button id="closeCustomizeModalBtn" class="modal-close cursor-pointer z-50 text-slate-400 hover:text-white"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></div>
+                <div class="my-5"><h3 class="font-bold text-lg text-white">Background</h3><div class="grid grid-cols-3 gap-4 mt-2"><button id="theme-galaxy" class="border-2 border-indigo-500 rounded-lg p-2 text-center">Galaxy</button><button id="theme-dark" class="border-2 border-slate-600 hover:border-slate-400 rounded-lg p-2 text-center">Dark</button><button id="theme-light" class="border-2 border-slate-600 hover:border-slate-400 rounded-lg p-2 text-center">Light</button></div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let agents = [
+            { name: 'Historian', description: 'Analyzes the origins, evolution, and historical context.', selected: true },
+            { name: 'Critic', description: 'Examines challenges, limitations, and opposing viewpoints.', selected: true },
+            { name: 'Futurist', description: 'Projects future trends, potential impacts, and possibilities.', selected: true },
+            { name: 'Economist', description: 'Focuses on market potential and financial impact.', selected: false },
+            { name: 'Ethicist', description: 'Focuses on the moral and societal implications.', selected: false },
+            { name: 'Technologist', description: 'Focuses on the technical specifications and how it works.', selected: false }
+        ];
+
+        const topicInput = document.getElementById('topicInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const buttonText = document.getElementById('button-text');
+        const configureAgentsBtn = document.getElementById('configureAgentsBtn');
+        const placeholder = document.getElementById('placeholder');
+        const loader = document.getElementById('loader');
+        const resultsContainer = document.getElementById('results-container');
+        const results = document.getElementById('results');
+        const micBtn = document.getElementById('micBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const viewSavedBtn = document.getElementById('viewSavedBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const customizeBtn = document.getElementById('customizeBtn');
+        const agentModal = document.getElementById('agentModal');
+        const closeAgentModalBtn = document.getElementById('closeAgentModalBtn');
+        const agentList = document.getElementById('agentList');
+        const agentNameInput = document.getElementById('agentNameInput');
+        const agentDescInput = document.getElementById('agentDescInput');
+        const addAgentBtn = document.getElementById('addAgentBtn');
+        const customizeModal = document.getElementById('customizeModal');
+        const closeCustomizeModalBtn = document.getElementById('closeCustomizeModalBtn');
+
+        generateBtn.addEventListener('click', handleGenerateClick);
+        configureAgentsBtn.addEventListener('click', () => openModal(agentModal));
+        closeAgentModalBtn.addEventListener('click', () => closeModal(agentModal));
+        agentModal.querySelector('.modal-overlay').addEventListener('click', () => closeModal(agentModal));
+        addAgentBtn.addEventListener('click', addAgent);
+        micBtn.addEventListener('click', handleMicClick);
+        saveBtn.addEventListener('click', () => alert("Save functionality will be added in a future step!"));
+        viewSavedBtn.addEventListener('click', () => alert("View Saved functionality will be added in a future step!"));
+        exportBtn.addEventListener('click', () => alert("Export functionality will be added in a future step!"));
+        customizeBtn.addEventListener('click', () => openModal(customizeModal));
+        closeCustomizeModalBtn.addEventListener('click', () => closeModal(customizeModal));
+        customizeModal.querySelector('.modal-overlay').addEventListener('click', () => closeModal(customizeModal));
+        document.getElementById('theme-galaxy').addEventListener('click', () => alert("Theme functionality will be added later!"));
+        document.getElementById('theme-dark').addEventListener('click', () => alert("Theme functionality will be added later!"));
+        document.getElementById('theme-light').addEventListener('click', () => alert("Theme functionality will be added later!"));
+
+        renderAgentList();
+
+        async function handleGenerateClick() {
+            const topic = topicInput.value.trim();
+            if (!topic) {
+                alert("Please enter a topic to research.");
+                return;
+            }
+            
+            setLoadingState(true);
+            results.innerHTML = '';
+            
+            const selectedAgents = agents.filter(a => a.selected);
+            if (selectedAgents.length === 0) {
+                alert("Please select at least one agent.");
+                setLoadingState(false);
+                return;
+            }
+
+            try {
+                const agentPromises = selectedAgents.map(agent => {
+                    const prompt = `You are an AI agent with the role of a ${agent.name}. Your instructions are: "${agent.description}". Please provide a detailed report on the topic: "${topic}".`;
+                    return callGeminiApi({ contents: [{ role: "user", parts: [{ text: prompt }] }] });
+                });
+
+                const agentResponses = await Promise.all(agentPromises);
+
+                agentResponses.forEach((response, index) => {
+                    const agent = selectedAgents[index];
+                    results.appendChild(createReportSection(`${agent.name} Agent`, agent.description, response));
+                });
+                
+                const combinedReport = agentResponses.join("\n\n---\n\n");
+                const summaryPrompt = `You are a master editor. Synthesize the following reports from different AI agents into a single, cohesive summary. The topic is "${topic}".\n\n${combinedReport}`;
+                const summary = await callGeminiApi({ contents: [{ role: "user", parts: [{ text: summaryPrompt }] }] });
+
+                results.appendChild(createReportSection('Synthesized Summary', 'A compiled overview from the Editor Agent, combining all perspectives.', summary, true));
+                resultsContainer.classList.remove('hidden');
+
+            } catch (error) {
+                console.error("An error occurred:", error);
+                alert("An error occurred while generating the report. Please check the console for details.");
+            } finally {
+                setLoadingState(false);
+            }
+        }
+
+        async function callGeminiApi(payload) {
+            // The API key is left as an empty string.
+            // This environment automatically and securely handles the API key for you.
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                throw new Error(`API call failed with status: ${response.status}`);
+            }
+
+            const result = await response.json();
+            if (result.candidates?.[0]?.content?.parts?.[0]?.text) {
+                return result.candidates[0].content.parts[0].text;
+            } else {
+                console.error("Invalid response from API:", result);
+                return "Error: Could not parse the response from the AI.";
+            }
+        }
+
+        function setLoadingState(isLoading) {
+            if (isLoading) {
+                placeholder.classList.add('hidden');
+                resultsContainer.classList.add('hidden');
+                loader.classList.remove('hidden');
+                generateBtn.disabled = true;
+                buttonText.textContent = 'Researching...';
+                topicInput.disabled = true;
+            } else {
+                loader.classList.add('hidden');
+                generateBtn.disabled = false;
+                buttonText.textContent = 'Research';
+                topicInput.disabled = false;
+            }
+        }
+
+        function createReportSection(title, subtitle, content, isHighlighted = false) {
+            const section = document.createElement('div');
+            const cardClass = isHighlighted ? 'glass-card border-indigo-500' : 'glass-card';
+            section.className = `fade-in p-6 rounded-xl shadow-lg ${cardClass}`;
+            const titleEl = document.createElement('h2');
+            titleEl.className = 'font-lexend text-2xl font-bold text-white';
+            titleEl.textContent = title;
+            const subtitleEl = document.createElement('p');
+            subtitleEl.className = 'text-slate-400 mt-1 mb-4';
+            subtitleEl.textContent = subtitle;
+            const contentEl = document.createElement('div');
+            contentEl.className = 'prose prose-invert prose-p:text-slate-300 prose-li:text-slate-300 max-w-none';
+            contentEl.innerHTML = content.replace(/\n/g, '<br>');
+            section.appendChild(titleEl);
+            section.appendChild(subtitleEl);
+            section.appendChild(contentEl);
+            return section;
+        }
+
+        function handleMicClick() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert("Sorry, your browser does not support voice input.");
+                return;
+            }
+            const recognition = new SpeechRecognition();
+            micBtn.classList.add('mic-listening', 'text-indigo-400');
+            recognition.onresult = (event) => { topicInput.value = event.results[0][0].transcript; };
+            recognition.onend = () => { micBtn.classList.remove('mic-listening', 'text-indigo-400'); };
+            recognition.start();
+        }
+
+        function openModal(modal) { modal.classList.remove('pointer-events-none', 'opacity-0'); }
+        function closeModal(modal) { modal.classList.add('pointer-events-none', 'opacity-0'); }
+
+        function renderAgentList() {
+            agentList.innerHTML = '';
+            agents.forEach((agent, index) => {
+                const agentEl = document.createElement('div');
+                agentEl.className = 'flex items-start justify-between bg-slate-700/50 p-3 rounded-lg border border-slate-600';
+                agentEl.innerHTML = `
+                    <div class="flex items-center">
+                        <input type="checkbox" data-index="${index}" class="custom-checkbox h-5 w-5 rounded bg-slate-800 border-slate-600 text-indigo-600 focus:ring-indigo-500" ${agent.selected ? 'checked' : ''}>
+                        <div class="ml-3">
+                            <p class="font-bold text-white">${agent.name}</p>
+                            <p class="text-sm text-slate-400">${agent.description || 'Custom agent.'}</p>
+                        </div>
+                    </div>
+                    <button data-index="${index}" class="remove-agent-btn text-slate-500 hover:text-red-500 transition-colors p-1 flex-shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    </button>
+                `;
+                agentList.appendChild(agentEl);
+            });
+            document.querySelectorAll('.remove-agent-btn').forEach(btn => btn.addEventListener('click', removeAgent));
+            document.querySelectorAll('.custom-checkbox').forEach(checkbox => checkbox.addEventListener('change', toggleAgent));
+        }
+
+        function addAgent() {
+            const name = agentNameInput.value.trim();
+            const description = agentDescInput.value.trim();
+            if (name && description) {
+                agents.push({ name: name, description: description, selected: true });
+                agentNameInput.value = '';
+                agentDescInput.value = '';
+                renderAgentList();
+            } else {
+                alert("Please provide both a role and instructions for your custom agent.");
+            }
+        }
+
+        function removeAgent(event) {
+            const indexToRemove = event.currentTarget.getAttribute('data-index');
+            agents.splice(indexToRemove, 1);
+            renderAgentList();
+        }
+        
+        function toggleAgent(event) {
+            const indexToToggle = event.currentTarget.getAttribute('data-index');
+            agents[indexToToggle].selected = event.currentTarget.checked;
+        }
+    </script>
+</body>
+</html>
